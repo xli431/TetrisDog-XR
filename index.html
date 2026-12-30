@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TetrisDog XR · Which row did the robot inspect?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#112e44;background:#f3f6f8;font:16px/1.5 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:5vw 20px}small{color:#006c65;font-weight:700;letter-spacing:.1em}h1{font-size:clamp(28px,4vw,44px);line-height:1.12;letter-spacing:-.04em;margin:14px 0}h2{font-size:17px}section,form{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}article{background:white;flex:1 1 255px;padding:0 14px 14px;border-top:4px solid var(--c)}article div{display:flex;background:#eef2f4;justify-content:space-between;padding:7px 10px;margin:4px 0;font-variant-numeric:tabular-nums}div.on{background:var(--c);color:white;font-weight:650}select,button{display:block;font:inherit;font-weight:600;background:white;color:#112e44;border:1px solid #a0afbb;padding:9px;border-radius:6px;min-width:145px}form{align-items:end}button{background:#112e44;color:white;cursor:pointer}button:disabled{opacity:.55}output{display:block;background:#112e44;color:white;padding:18px;border-radius:8px}footer{color:#435b70;font-size:14px;margin-top:20px}label{font-size:14px}select{margin-top:4px}
+</style>
+<main><small>TETRISDOG XR &nbsp; / &nbsp; RACK SIMULATOR</small>
+<h1>Which row did the robot inspect?</h1>
+<p>Ticket <b>N09</b> belongs at U28. You selected the three rows centered on U29. Two feeds share a map. Can you exclude N09 from the selected window?</p>
+<form><label>Injected shift · audit only<select id="shift"><option value="0">Aligned</option><option value="1" selected>+1 row</option><option value="2">+2 rows</option></select></label>
+<label>Assumed uncertainty<select id="radius"><option value="0">Exact</option><option value="1" selected>±1 row</option><option value="2">±2 rows</option></select></label>
+<button type="button" id="check">Check independent marker</button><button type="reset">Reset</button></form>
+<section><article style="--c:#205b97"><h2>What the human sees</h2><aside id="human"></aside></article>
+<article style="--c:#006c65"><h2>What the robot sees</h2><aside id="robot"></aside></article>
+<article style="--c:#a23812"><h2>What remains unverified</h2><aside id="gap"></aside></article></section>
+<output aria-live="polite" id="result"></output>
+<footer>Instructor view · Ground truth is visible for explanation. The rule uses the labels and the assumed bound. The independent marker is simulated and perfect. No device connection or motion commands.</footer></main>
+<script>
+const el=id=>document.getElementById(id);
+function decide(v,r){
+ if(Math.abs(v-28)<=1)return 'CHECK · The label is visible. Verify identity.';
+ if(Math.abs(v-28)<=1+r)return 'DEFER · A plausible window still includes N09. Verify the mapping.';
+ return 'EXCLUDE · N09 is outside every modeled window. This is a false exclusion in the staged scene.';
+}
+function draw(checked=false){
+ const center=29+Number(el('shift').value), r=Number(el('radius').value);
+ for(const key of ['human','robot','gap'])el(key).replaceChildren();
+ function row(key,u,val,on){
+  const d=document.createElement('div'), s=document.createElement('span');
+  d.textContent='U'+u;s.textContent=val;d.append(s);if(on)d.className='on';el(key).append(d);
+ }
+ for(let u=32;u>=28;u--){
+  const wanted=Math.abs(29-u)<=1, seen=Math.abs(center-u)<=1;
+  row('human',u,wanted?(u===29?'Selected':'In scope'):'Outside',wanted);
+  row('robot',u,seen?'N'+String(u-19).padStart(2,'0'):'Off camera',seen);
+  row('gap',u,!wanted?'Outside scope':seen?'Covered':checked?'Marker checked':'Unobserved',wanted&&!seen&&!checked);
+ }
+ el('result').textContent=checked?'CHECK · The simulated reference confirms U28 maps to N09. Retain the ticket for identity verification.':decide(center,r);
+ el('check').disabled=checked;
+}
+el('check').onclick=()=>draw(true);
+document.querySelector('form').onchange=()=>draw();
+document.querySelector('form').onreset=()=>queueMicrotask(()=>draw());
+draw();
+</script></html>
