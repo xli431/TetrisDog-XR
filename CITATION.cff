@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the TetrisDog XR research companion and the commit used."
+type: software
+title: "TetrisDog XR: Evidence-Based Human Supervision for Physical AI and Embodied Robots"
+authors:
+  - family-names: Li
+    given-names: Zoe
+  - family-names: Peng
+    given-names: Andy
+  - family-names: Zou
+    given-names: Qianshi
+  - family-names: Chen
+    given-names: Xu
+repository-code: "https://github.com/xli431/TetrisDog-XR"
+keywords:
+  - human-robot interaction
+  - extended reality
+  - robot supervision
+  - active perception
